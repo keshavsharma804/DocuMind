@@ -14,17 +14,6 @@ DocuMind helps teams turn documents, spreadsheets, videos, webpages, and transcr
 - **Stay consistent** — Detect conflicts, track change impact, and review/approve update proposals before documents change.
 - **Work securely** — Authentication, project ownership, and cross-user isolation built in.
 
-## What's coming next
-
-These are planned but not yet complete:
-
-- **Production readiness** — General API rate limiting, Content Security Policy, database backup/restore, and operational monitoring.
-- **Advanced document creation** — Audience, purpose, writing style, and detail-level controls for generated documents.
-- **Diagram generation** — Flowcharts, architecture diagrams, and sequence diagrams from source content.
-- **Video understanding** — Chapter segmentation, visual frame analysis, and missing-visual detection for videos.
-- **General intelligence** — Cross-domain entity extraction (goals, decisions, tasks, budgets) beyond technical docs.
-- **Human review & evaluation** — Quality scoring and broader human validation of generated output.
-
 ## Quick start
 
 ```powershell
@@ -40,16 +29,6 @@ docker compose up --build -d --wait
 ```
 
 No local PostgreSQL, Redis, or Python installation is needed — Docker handles everything.
-
-## Product screenshots
-
-> Add real screenshots after starting the app (`docker compose up` → http://localhost:3000). Save them to `docs/screenshots/` and uncomment below.
-
-```markdown
-<!-- ![Landing page](./docs/screenshots/landing.png) -->
-<!-- ![Editor](./docs/screenshots/editor.png) -->
-<!-- ![Dashboard](./docs/screenshots/dashboard.png) -->
-```
 
 ## Tech stack
 
