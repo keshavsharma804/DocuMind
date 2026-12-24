@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+**/node_modules
+**/.next
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.egg-info
+**/tsconfig.tsbuildinfo
+.playwright-mcp
+.ruff_cache

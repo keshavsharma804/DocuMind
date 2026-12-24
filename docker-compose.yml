@@ -1,0 +1,264 @@
+name: documind
+
+x-backend-environment: &backend-environment
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: 5432
+  POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000","http://127.0.0.1:3000"]}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  ENVIRONMENT: ${ENVIRONMENT:-development}
+  INGESTION_MAX_UPLOAD_BYTES: ${INGESTION_MAX_UPLOAD_BYTES:-26214400}
+  INGESTION_MAX_URL_BYTES: ${INGESTION_MAX_URL_BYTES:-2097152}
+  INGESTION_MAX_ARCHIVE_ENTRIES: ${INGESTION_MAX_ARCHIVE_ENTRIES:-200}
+  INGESTION_MAX_ARCHIVE_UNCOMPRESSED_BYTES: ${INGESTION_MAX_ARCHIVE_UNCOMPRESSED_BYTES:-104857600}
+  INGESTION_MAX_ARCHIVE_DEPTH: ${INGESTION_MAX_ARCHIVE_DEPTH:-2}
+  INGESTION_MAX_SPREADSHEET_ROWS: ${INGESTION_MAX_SPREADSHEET_ROWS:-5000}
+  INGESTION_MAX_URL_REDIRECTS: ${INGESTION_MAX_URL_REDIRECTS:-3}
+  INGESTION_MAX_TEXT_CHARS: ${INGESTION_MAX_TEXT_CHARS:-2000000}
+  INGESTION_MAX_TRANSCRIPT_CHARS: ${INGESTION_MAX_TRANSCRIPT_CHARS:-2000000}
+  INGESTION_EXTRACTION_TIMEOUT_SECONDS: ${INGESTION_EXTRACTION_TIMEOUT_SECONDS:-30}
+  INGESTION_URL_TIMEOUT_SECONDS: ${INGESTION_URL_TIMEOUT_SECONDS:-10}
+  PLANNING_PROVIDER: ${PLANNING_PROVIDER:-auto}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+  GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+  GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+  PLANNING_MAX_SOURCES: ${PLANNING_MAX_SOURCES:-5}
+  PLANNING_MAX_BLOCKS_PER_SOURCE: ${PLANNING_MAX_BLOCKS_PER_SOURCE:-12}
+  PLANNING_MAX_BLOCK_CHARS: ${PLANNING_MAX_BLOCK_CHARS:-800}
+  PLANNING_MAX_CONTEXT_CHARS: ${PLANNING_MAX_CONTEXT_CHARS:-12000}
+  PLANNING_MAX_TOKENS: ${PLANNING_MAX_TOKENS:-4096}
+  PLANNING_TIMEOUT_SECONDS: ${PLANNING_TIMEOUT_SECONDS:-30}
+  PLANNING_MAX_RETRIES: ${PLANNING_MAX_RETRIES:-2}
+  PLANNING_RETRY_BACKOFF_SECONDS: ${PLANNING_RETRY_BACKOFF_SECONDS:-0.25}
+  GENERATION_PROVIDER: ${GENERATION_PROVIDER:-auto}
+  GENERATION_MODEL: ${GENERATION_MODEL:-}
+  GENERATION_MAX_TOKENS: ${GENERATION_MAX_TOKENS:-3072}
+  GENERATION_TIMEOUT_SECONDS: ${GENERATION_TIMEOUT_SECONDS:-30}
+  GENERATION_MAX_RETRIES: ${GENERATION_MAX_RETRIES:-2}
+  GENERATION_RETRY_BACKOFF_SECONDS: ${GENERATION_RETRY_BACKOFF_SECONDS:-0.25}
+  GENERATION_MAX_KNOWLEDGE_BATCHES: ${GENERATION_MAX_KNOWLEDGE_BATCHES:-60}
+  GENERATION_MAX_BLOCKS_PER_BATCH: ${GENERATION_MAX_BLOCKS_PER_BATCH:-12}
+  GENERATION_MAX_BATCH_CHARS: ${GENERATION_MAX_BATCH_CHARS:-6000}
+  GENERATION_MAX_KNOWLEDGE_ITEMS: ${GENERATION_MAX_KNOWLEDGE_ITEMS:-500}
+  GENERATION_MAX_SECTION_ITEMS: ${GENERATION_MAX_SECTION_ITEMS:-16}
+  GENERATION_MAX_SECTION_CONTEXT_CHARS: ${GENERATION_MAX_SECTION_CONTEXT_CHARS:-8000}
+  GENERATION_SECTION_MAX_ATTEMPTS: ${GENERATION_SECTION_MAX_ATTEMPTS:-2}
+  GENERATION_MAX_TOTAL_TOKENS: ${GENERATION_MAX_TOTAL_TOKENS:-200000}
+  GENERATION_MAX_COST_USD: ${GENERATION_MAX_COST_USD:-}
+  GEMINI_INPUT_COST_USD_PER_MILLION: ${GEMINI_INPUT_COST_USD_PER_MILLION:-}
+  GEMINI_OUTPUT_COST_USD_PER_MILLION: ${GEMINI_OUTPUT_COST_USD_PER_MILLION:-}
+  GROQ_INPUT_COST_USD_PER_MILLION: ${GROQ_INPUT_COST_USD_PER_MILLION:-}
+  GROQ_OUTPUT_COST_USD_PER_MILLION: ${GROQ_OUTPUT_COST_USD_PER_MILLION:-}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-auto}
+  EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini-embedding-001}
+  EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+  EMBEDDING_TIMEOUT_SECONDS: ${EMBEDDING_TIMEOUT_SECONDS:-30}
+  EMBEDDING_MAX_RETRIES: ${EMBEDDING_MAX_RETRIES:-2}
+  EMBEDDING_RETRY_BACKOFF_SECONDS: ${EMBEDDING_RETRY_BACKOFF_SECONDS:-0.25}
+  EMBEDDING_MAX_BATCH_SIZE: ${EMBEDDING_MAX_BATCH_SIZE:-64}
+  RETRIEVAL_CHILD_TARGET_TOKENS: ${RETRIEVAL_CHILD_TARGET_TOKENS:-500}
+  RETRIEVAL_PARENT_TARGET_TOKENS: ${RETRIEVAL_PARENT_TARGET_TOKENS:-1500}
+  RETRIEVAL_OVERLAP_RATIO: ${RETRIEVAL_OVERLAP_RATIO:-0.12}
+  RETRIEVAL_MIN_CHUNK_TOKENS: ${RETRIEVAL_MIN_CHUNK_TOKENS:-20}
+  RETRIEVAL_RRF_K: ${RETRIEVAL_RRF_K:-60}
+  RETRIEVAL_RERANK_TIMEOUT_SECONDS: ${RETRIEVAL_RERANK_TIMEOUT_SECONDS:-5}
+  RETRIEVAL_DEFAULT_MODE: ${RETRIEVAL_DEFAULT_MODE:-auto}
+  CELERY_BROKER_URL: ${CELERY_BROKER_URL:-}
+  CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-}
+  CELERY_TASK_SOFT_TIME_LIMIT_SECONDS: ${CELERY_TASK_SOFT_TIME_LIMIT_SECONDS:-120}
+  CELERY_TASK_TIME_LIMIT_SECONDS: ${CELERY_TASK_TIME_LIMIT_SECONDS:-180}
+  CELERY_WORKER_CONCURRENCY: ${CELERY_WORKER_CONCURRENCY:-2}
+  JOB_STALE_TIMEOUT_SECONDS: ${JOB_STALE_TIMEOUT_SECONDS:-300}
+  JOB_RECONCILE_INTERVAL_SECONDS: ${JOB_RECONCILE_INTERVAL_SECONDS:-60}
+  JOB_DEFAULT_MAX_ATTEMPTS: ${JOB_DEFAULT_MAX_ATTEMPTS:-3}
+  EXPORTS_STORAGE_DIR: ${EXPORTS_STORAGE_DIR:-/app/data/exports}
+  EXPORTS_TTL_HOURS: ${EXPORTS_TTL_HOURS:-72}
+  EXPORTS_CLEANUP_INTERVAL_SECONDS: ${EXPORTS_CLEANUP_INTERVAL_SECONDS:-3600}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: documind
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d documind"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+    environment: *backend-environment
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+    environment: *backend-environment
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - exports_data:/app/data/exports
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=6)"]
+      interval: 10s
+      timeout: 8s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+    environment: *backend-environment
+    command:
+      [
+        "celery",
+        "-A",
+        "app.jobs.celery_app:celery_app",
+        "worker",
+        "--loglevel=INFO",
+        "--concurrency=2",
+        "-Q",
+        "default,indexing,generation,intelligence",
+      ]
+    stop_grace_period: 30s
+    volumes:
+      - exports_data:/app/data/exports
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "celery",
+          "-A",
+          "app.jobs.celery_app:celery_app",
+          "inspect",
+          "ping",
+          "--timeout=5",
+        ]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  beat:
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+    environment: *backend-environment
+    command:
+      [
+        "celery",
+        "-A",
+        "app.jobs.celery_app:celery_app",
+        "beat",
+        "--loglevel=INFO",
+        "--schedule=/app/data/beat/celerybeat-schedule",
+      ]
+    volumes:
+      - beat_data:/app/data/beat
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /app/data/beat/celerybeat-schedule || test -w /app/data/beat"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: infrastructure/frontend.Dockerfile
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: infrastructure/backend.Dockerfile
+      target: test
+    environment:
+      <<: *backend-environment
+      RUN_INTEGRATION_TESTS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      AUTH_RATE_LIMIT_PER_MINUTE: "500"
+    volumes:
+      - exports_data:/app/data/exports
+    command: ["pytest", "-v", "-p", "no:cacheprovider", "tests"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  exports_data:
+  beat_data:
