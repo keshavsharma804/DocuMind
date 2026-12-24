@@ -1,6 +1,48 @@
 # DocuMind
 
+<p align="center">
+  <a href="https://github.com/keshavsharma804/DocuMind">
+    <img src="docs/screenshots/placeholder-hero.png" alt="DocuMind hero" width="200"/>
+  </a>
+</p>
+
 A document intelligence platform built as a modular monolith. **Current scope: Phase 7 Milestones A, B (with remediation), C (with formatting correction) & D (light-mode product UI + interactive 4-step Product Tour).** API version is **`0.7.1`** (`70` OpenAPI paths, migration `0007_phase_7_productization`). All project-scoped routes require authentication (`401` unauthenticated, `404` cross-user/legacy). Long-running tasks run on the `worker` Compose service with automatic stale-job sweeping via `beat`. Milestone E (final prod polish & deployment hardening) is not yet started.
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.12-blue?logo=python" alt="Python 3.12"/>
+  <img src="https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs" alt="Next.js 16"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-16-blue?logo=postgresql" alt="PostgreSQL 16"/>
+  <img src="https://img.shields.io/badge/Redis-7.4-red?logo=redis" alt="Redis 7.4"/>
+  <img src="https://img.shields.io/badge/Celery-5-blue?logo=celery" alt="Celery 5"/>
+  <img src="https://img.shields.io/badge/Tiptap-3-black?logo=react" alt="Tiptap 3"/>
+  <img src="https://img.shields.io/badge/Tests-434_passing-green" alt="Tests"/>
+  <img src="https://img.shields.io/badge/License-Private-lightgrey" alt="License"/>
+</p>
+
+---
+
+## Product Screenshots
+
+> **Add real screenshots here:** Run `docker compose up --build -d --wait`, open http://localhost:3000, and capture screenshots of each screen. Save them to `docs/screenshots/` and update the paths below.
+
+| Screen | Placeholder | Status |
+|--------|-------------|--------|
+| Landing page | `docs/screenshots/landing.png` | ⬜ Add screenshot |
+| Register / Login | `docs/screenshots/auth.png` | ⬜ Add screenshot |
+| Projects dashboard | `docs/screenshots/projects.png` | ⬜ Add screenshot |
+| Project workspace | `docs/screenshots/workspace.png` | ⬜ Add screenshot |
+| Sources management | `docs/screenshots/sources.png` | ⬜ Add screenshot |
+| Document workspace (Tiptap editor) | `docs/screenshots/editor.png` | ⬜ Add screenshot |
+| Intelligence page | `docs/screenshots/intelligence.png` | ⬜ Add screenshot |
+| Settings | `docs/screenshots/settings.png` | ⬜ Add screenshot |
+| Mobile navigation | `docs/screenshots/mobile.png` | ⬜ Add screenshot |
+
+Example markdown to embed a screenshot once captured:
+
+```markdown
+![Landing page](./docs/screenshots/landing.png)
+```
+
 
 The standalone workspace is at **`D:\DocuMind`**. The dashboard still shows the Phase 1 workspace frame and static sample document previews; ingestion, planning and generation are exposed through the backend API and are not yet wired into the UI.
 

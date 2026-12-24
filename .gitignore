@@ -17,4 +17,5 @@ playwright-report/
 .playwright-mcp/
 data/backups/
 data/beat/
+data/exports/
 .pytest_scratch/
